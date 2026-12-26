@@ -1,0 +1,36 @@
+name: nokia
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Package Nokia JAR
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify JAR
+        run: |
+          test -f minetest-nokia.jar
+          jar tf minetest-nokia.jar > /dev/null
+
+      - name: Prepare output
+        run: |
+          mkdir -p dist
+          cp minetest-nokia.jar dist/minetest-nokia.jar
+
+      - name: Upload JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: minetest-nokia
+          path: dist/minetest-nokia.jar
+          if-no-files-found: error
+          retention-days: 30
