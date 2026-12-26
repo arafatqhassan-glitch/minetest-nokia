@@ -11,21 +11,33 @@ permissions:
 
 jobs:
   package:
-    name: Package Nokia JAR
+    name: Build Nokia JAR from ZIP
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Verify JAR
-        run: |
-          test -f minetest-nokia.jar
-          jar tf minetest-nokia.jar > /dev/null
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-      - name: Prepare output
+      - name: Extract project ZIP
         run: |
-          mkdir -p dist
-          cp minetest-nokia.jar dist/minetest-nokia.jar
+          test -f minetest-nokia.zip
+          mkdir -p source dist
+          unzip -q minetest-nokia.zip -d source
+          test -f source/META-INF/MANIFEST.MF
+          test -f source/Game.class
+          test -f source/View.class
+
+      - name: Build JAR
+        run: |
+          cp source/META-INF/MANIFEST.MF dist/MANIFEST.MF
+          rm source/META-INF/MANIFEST.MF
+          jar cfm dist/minetest-nokia.jar dist/MANIFEST.MF -C source .
+          jar tf dist/minetest-nokia.jar > /dev/null
 
       - name: Upload JAR artifact
         uses: actions/upload-artifact@v4
